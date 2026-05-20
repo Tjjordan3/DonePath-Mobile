@@ -1,0 +1,441 @@
+@import "tailwindcss";
+
+/*
+ * DonePath typography scale (IBM Plex Sans)
+ *
+ * caption (10px / 0.625rem) — meta, badges, timestamps, chip labels
+ * sm      (11px / 0.6875rem) — dense lists, section labels, compact controls
+ * base    (14px / 0.875rem)  — default body, inputs, list primary text
+ * lg      (16px / 1rem)      — panel titles, emphasis (use sparingly)
+ *
+ * Utilities: text-pds-caption | text-pds-sm | text-pds-base | text-pds-lg
+ * Aliases:   pds-text-caption | pds-text-sm | pds-text-base | pds-text-lg
+ */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --pds-font-sans:
+    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+    "Segoe UI Emoji";
+  --pds-text-caption: 0.625rem;
+  --pds-text-sm: 0.6875rem;
+  --pds-text-base: 0.875rem;
+  --pds-text-lg: 1rem;
+  --pds-bg: #fafafa;
+  --pds-panel: #ffffff;
+  --pds-panel-2: #f4f4f5;
+  --pds-border: #e4e4e7;
+  --pds-text: #0f0f0f;
+  --pds-muted: #52525b;
+  --pds-subtle: #71717a;
+  --pds-input: #ffffff;
+  --pds-accent-bg: #059669;
+  --pds-accent-fg: #ffffff;
+  --pds-chip: #f4f4f5;
+  --pds-chip-fg: #3f3f46;
+  --pds-hover: #27272a;
+  --pds-motion-view: 210ms;
+  --pds-motion-modal-backdrop: 150ms;
+  --pds-motion-modal-panel: 210ms;
+  --pds-motion-exit: 170ms;
+  --pds-motion-toast: 230ms;
+  --pds-motion-timer: 180ms;
+}
+
+.dark {
+  --pds-bg: #09090b;
+  --pds-panel: #18181b;
+  --pds-panel-2: #09090b;
+  --pds-border: #27272a;
+  --pds-text: #f4f4f5;
+  --pds-muted: #a1a1aa;
+  --pds-subtle: #71717a;
+  --pds-input: #09090b;
+  --pds-accent-bg: #10b981;
+  --pds-accent-fg: #ffffff;
+  --pds-chip: #27272a;
+  --pds-chip-fg: #d4d4d8;
+  --pds-hover: #e4e4e7;
+}
+
+@theme {
+  --font-sans: var(--pds-font-sans);
+  --font-size-pds-caption: var(--pds-text-caption);
+  --font-size-pds-caption--line-height: 1.25;
+  --font-size-pds-sm: var(--pds-text-sm);
+  --font-size-pds-sm--line-height: 1.35;
+  --font-size-pds-base: var(--pds-text-base);
+  --font-size-pds-base--line-height: 1.5;
+  --font-size-pds-lg: var(--pds-text-lg);
+  --font-size-pds-lg--line-height: 1.5;
+  --color-pds-bg: var(--pds-bg);
+  --color-pds-panel: var(--pds-panel);
+  --color-pds-panel-2: var(--pds-panel-2);
+  --color-pds-border: var(--pds-border);
+  --color-pds-text: var(--pds-text);
+  --color-pds-muted: var(--pds-muted);
+  --color-pds-subtle: var(--pds-subtle);
+  --color-pds-input: var(--pds-input);
+  --color-pds-accent: var(--pds-accent-bg);
+  --color-pds-accent-fg: var(--pds-accent-fg);
+  --color-pds-chip: var(--pds-chip);
+  --color-pds-chip-fg: var(--pds-chip-fg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--pds-font-sans);
+  background-color: var(--pds-bg);
+  color: var(--pds-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.pds-wordmark {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Motion keyframes — defined outside @layer so Tailwind v4 always emits them */
+@keyframes pds-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pds-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pds-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pds-modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pds-modal-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pds-modal-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pds-modal-panel-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+}
+
+@keyframes pds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pds-toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+/* Opacity crossfade — transitions fire reliably in WebView2 on rAF after mount */
+.pds-crossfade {
+  transition: opacity var(--pds-motion-view) ease;
+}
+
+.pds-crossfade-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pds-crossfade-visible {
+  opacity: 1;
+}
+
+.pds-crossfade-modal-backdrop {
+  transition: opacity var(--pds-motion-modal-backdrop) ease-out;
+}
+
+.pds-crossfade-modal-panel {
+  transition:
+    opacity var(--pds-motion-modal-panel) cubic-bezier(0.22, 1, 0.36, 1),
+    transform var(--pds-motion-modal-panel) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pds-crossfade-modal-panel.pds-crossfade-hidden {
+  opacity: 0;
+  transform: scale(0.94) translateY(6px);
+}
+
+.pds-crossfade-modal-panel.pds-crossfade-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Motion utility classes */
+.pds-view-enter {
+  animation: pds-view-enter var(--pds-motion-view) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pds-fade-in {
+  animation: pds-fade-in var(--pds-motion-view) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pds-fade-out {
+  animation: pds-fade-out var(--pds-motion-exit) cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.pds-modal-backdrop {
+  animation: pds-modal-backdrop-in var(--pds-motion-modal-backdrop) ease-out both;
+}
+
+.pds-modal-backdrop-exit {
+  animation: pds-modal-backdrop-out var(--pds-motion-modal-backdrop) ease-in both;
+}
+
+.pds-modal-panel {
+  animation: pds-modal-panel-in var(--pds-motion-modal-panel)
+    cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pds-modal-panel-exit {
+  animation: pds-modal-panel-out var(--pds-motion-exit)
+    cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.pds-toast-enter {
+  animation: pds-toast-in var(--pds-motion-toast) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pds-toast-exit {
+  animation: pds-toast-out var(--pds-motion-toast) cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.pds-timer-mode {
+  animation: pds-view-enter var(--pds-motion-timer) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@layer utilities {
+  .pds-text-caption {
+    font-size: var(--pds-text-caption);
+    line-height: 1.25;
+  }
+
+  .pds-text-sm {
+    font-size: var(--pds-text-sm);
+    line-height: 1.35;
+  }
+
+  .pds-text-base {
+    font-size: var(--pds-text-base);
+    line-height: 1.5;
+  }
+
+  .pds-text-lg {
+    font-size: var(--pds-text-lg);
+    line-height: 1.5;
+  }
+}
+
+/* DonePath signature: corner language — squarer panels/lists (rounded-sm), rounder CTAs (rounded-md). */
+@layer components {
+  .pds-card {
+    @apply rounded-sm border border-pds-border bg-pds-panel/50;
+  }
+
+  .pds-btn-primary {
+    @apply rounded-md font-medium;
+    background-color: var(--pds-accent-bg);
+    color: var(--pds-accent-fg);
+  }
+
+  .pds-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .pds-btn-primary:disabled {
+    cursor: not-allowed;
+    background-color: var(--pds-chip);
+    color: var(--pds-muted);
+    filter: none;
+  }
+
+  .pds-btn-primary-muted {
+    @apply rounded-md font-medium text-white;
+    background-color: var(--pds-accent-bg);
+  }
+
+  .pds-btn-primary-muted:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .pds-btn-primary-muted:disabled {
+    cursor: not-allowed;
+    background-color: var(--pds-chip);
+    color: var(--pds-muted);
+    filter: none;
+  }
+
+  .pds-btn-secondary {
+    @apply rounded-md border border-pds-border bg-pds-panel font-medium text-pds-text hover:bg-pds-panel-2;
+  }
+
+  .pds-btn-secondary:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  /* Accent secondary — readable on light backgrounds (not a washed tint). */
+  .pds-btn-accent-outline {
+    @apply rounded-md border font-medium;
+    border-color: #047857;
+    background-color: #ecfdf5;
+    color: #065f46;
+  }
+
+  .pds-btn-accent-outline:hover:not(:disabled) {
+    background-color: #d1fae5;
+  }
+
+  .pds-btn-accent-outline:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .dark .pds-btn-accent-outline {
+    border-color: color-mix(in srgb, var(--pds-accent-bg) 55%, transparent);
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 12%, transparent);
+    color: #6ee7b7;
+  }
+
+  .dark .pds-btn-accent-outline:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 20%, transparent);
+  }
+
+  .pds-chip-active {
+    background-color: var(--pds-accent-bg);
+    color: var(--pds-accent-fg);
+  }
+
+  .pds-inbox-item {
+    @apply rounded-sm border px-3 py-2.5 transition;
+  }
+
+  .pds-list-item {
+    @apply rounded-sm border border-pds-border bg-pds-panel/50 transition hover:border-pds-muted;
+  }
+
+  .pds-list-item-selected {
+    @apply rounded-sm border-emerald-600;
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 12%, var(--pds-panel));
+  }
+
+  .dark .pds-list-item-selected {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 18%, #09090b);
+  }
+
+  .pds-picker-hover {
+    @apply transition hover:border-emerald-500/50;
+  }
+
+  .pds-picker-hover:hover {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 8%, var(--pds-panel));
+  }
+
+  .dark .pds-picker-hover:hover {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 14%, #09090b);
+  }
+
+  .pds-picker-row-hover:hover {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 8%, var(--pds-panel));
+  }
+
+  .dark .pds-picker-row-hover:hover {
+    background-color: color-mix(in srgb, var(--pds-accent-bg) 14%, #09090b);
+  }
+
+  .pds-timer-accent {
+    @apply font-mono text-2xl font-semibold tabular-nums text-emerald-600 dark:text-emerald-300;
+  }
+
+  .pds-focus-outline {
+    @apply border-emerald-700/50 text-emerald-700 dark:text-emerald-300;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pds-crossfade,
+  .pds-crossfade-modal-backdrop,
+  .pds-crossfade-modal-panel,
+  .pds-view-enter,
+  .pds-fade-in,
+  .pds-fade-out,
+  .pds-modal-backdrop,
+  .pds-modal-backdrop-exit,
+  .pds-modal-panel,
+  .pds-modal-panel-exit,
+  .pds-toast-enter,
+  .pds-toast-exit,
+  .pds-timer-mode {
+    animation: none !important;
+    transition: none !important;
+  }
+}

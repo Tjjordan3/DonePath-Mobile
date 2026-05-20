@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
+import { CaptureForm, type CaptureFormHandle } from "./CaptureForm";
+import {
+  formatFocusSummary,
+  loadFocusStream,
+  type FocusEntry,
+  type FocusLinkedContext,
+  type FocusUrgency,
+} from "../lib/db/focus";
+import { FocusTaskActions } from "./FocusTaskActions";
+import { EmptyState } from "./EmptyState";
+
+interface FocusViewProps {
+  onSelectItem: (id: string, kind: FocusEntry["kind"]) => void;
+  onOpenLinkedContext?: (ctx: FocusLinkedContext) => void;
+  onQuickCreate: (type: "task" | "subscription" | "project" | "note") => void;
+  onToast?: (message: string, kind: "success" | "error") => void;
+  statsTick: number;
+}
+
+function urgencyLabel(urgency: FocusUrgency): string {
+  switch (urgency) {
+    case "overdue":
+      return "Overdue";
+    case "today":
+      return "Today";
+    case "soon":
+      return "Soon";
+    case "active":
+      return "Active";
+    default:
+      return "";
+  }
+}
+
+function urgencyClass(urgency: FocusUrgency): string {
+  switch (urgency) {
+    case "overdue":
+      return "bg-red-600/20 text-red-400 dark:text-red-300";
+    case "today":
+      return "bg-amber-600/20 text-amber-700 dark:text-amber-300";
+    case "soon":
+      return "bg-amber-600/10 text-amber-800 dark:text-amber-200";
+    case "active":
+      return "bg-emerald-600/15 text-emerald-700 dark:text-emerald-300";
+    default:
+      return "bg-pds-chip text-pds-chip-fg";
+  }
+}
+
+function kindLabel(kind: FocusEntry["kind"]): string {
+  if (kind === "subscription") return "Subscription";
+  if (kind === "project") return "Project";
+  return "Task";
+}
+
+function preview(content: string, max = 120): string {
+  const oneLine = content.replace(/\s+/g, " ").trim();
+  return oneLine.length > max ? `${oneLine.slice(0, max)}…` : oneLine;
+}
+
+export function FocusView({
+  onSelectItem,
+  onOpenLinkedContext,
+  onQuickCreate,
+  onToast,
+  statsTick,
+}: FocusViewProps) {
+  const [entries, setEntries] = useState<FocusEntry[]>([]);
+  const [summaryLine, setSummaryLine] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const captureFormRef = useRef<CaptureFormHandle>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { entries: data, summary } = await loadFocusStream();
+      setEntries(data);
+      setSummaryLine(formatFocusSummary(summary));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load focus");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh, statsTick]);
+
+  useEffect(() => {
+    const unlisten = listen("item:saved", () => {
+      void refresh();
+    });
+    return () => {
+      void unlisten.then((fn) => fn());
+    };
+  }, [refresh]);
+
+  function toggleCapture() {
+    setCaptureOpen((open) => {
+      const next = !open;
+      if (next) {
+        requestAnimationFrame(() => captureFormRef.current?.focusInput());
+      }
+      return next;
+    });
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="border-b border-pds-border px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        <h2 className="text-pds-base font-semibold text-pds-text">Today</h2>
+        <p className="mt-1 text-pds-sm text-pds-muted">{summaryLine}</p>
+      </div>
+
+      {captureOpen && (
+        <div className="border-b border-pds-border bg-pds-panel px-4 py-3">
+          <CaptureForm
+            ref={captureFormRef}
+            variant="inline"
+            onClose={() => setCaptureOpen(false)}
+            onSaved={() => void refresh()}
+          />
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-auto">
+        {loading && (
+          <p className="px-4 py-8 text-center text-pds-base text-pds-muted">
+            Loading…
+          </p>
+        )}
+        {error && (
+          <p className="mx-4 mt-4 rounded bg-red-950/40 px-3 py-2 text-pds-sm text-red-400">
+            {error}
+          </p>
+        )}
+
+        {!loading && !error && entries.length === 0 && (
+          <EmptyState
+            title="All clear for now"
+            description="Nothing urgent in your focus stream. Capture a task when you're ready."
+          >
+            <>
+              <button
+                type="button"
+                onClick={() => onQuickCreate("task")}
+                className="pds-btn-primary min-h-11 px-4 py-2 text-pds-sm"
+              >
+                New task
+              </button>
+              <button
+                type="button"
+                onClick={toggleCapture}
+                className="pds-btn-primary min-h-11 px-4 py-2 text-pds-sm"
+              >
+                Quick capture
+              </button>
+            </>
+          </EmptyState>
+        )}
+
+        {!loading && entries.length > 0 && (
+          <ul className="divide-y divide-pds-border px-2 py-2">
+            {entries.map((entry) => (
+              <li
+                key={`${entry.kind}-${entry.item.id}-${entry.isRecurrenceLine ? "rec" : "main"}`}
+              >
+                <div className="flex w-full flex-col gap-2 rounded-lg px-3 py-3 transition active:bg-pds-panel">
+                  <button
+                    type="button"
+                    onClick={() => onSelectItem(entry.item.id, entry.kind)}
+                    className="flex w-full flex-col gap-1 text-left"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-pds-caption font-medium uppercase tracking-wide ${urgencyClass(entry.urgency)}`}
+                      >
+                        {urgencyLabel(entry.urgency)}
+                      </span>
+                      <span className="rounded bg-pds-chip px-1.5 py-0.5 text-pds-caption text-pds-chip-fg">
+                        {entry.isRecurrenceLine
+                          ? "Recurring"
+                          : kindLabel(entry.kind)}
+                      </span>
+                    </div>
+                    <span className="text-pds-base font-medium text-pds-text">
+                      {preview(entry.item.content)}
+                    </span>
+                    <span className="text-pds-sm text-pds-muted">
+                      {entry.detail}
+                    </span>
+                  </button>
+                  {entry.kind === "task" &&
+                    entry.linkedContexts &&
+                    entry.linkedContexts.length > 0 && (
+                      <div className="flex flex-wrap gap-x-3 gap-y-1">
+                        {entry.linkedContexts.map((ctx) => (
+                          <button
+                            key={`${ctx.view}-${ctx.id}`}
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenLinkedContext?.(ctx);
+                            }}
+                            className="min-h-11 text-pds-caption text-emerald-700 underline decoration-emerald-700/30 dark:text-emerald-400"
+                          >
+                            {ctx.view === "projects" ? "Project" : "Meeting"}:{" "}
+                            {ctx.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  {entry.kind === "task" && (
+                    <FocusTaskActions
+                      task={entry.item}
+                      onChanged={() => void refresh()}
+                      onToast={onToast}
+                    />
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
